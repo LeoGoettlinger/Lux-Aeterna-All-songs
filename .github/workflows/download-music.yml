@@ -20,7 +20,9 @@ jobs:
           python-version: '3.12'
       - run: pip install requests beautifulsoup4
       - name: Download and organize
-        run: python scripts/download_music.py
+        run: |
+          set -o pipefail
+          python scripts/download_music.py 2>&1 | tee /tmp/download.log || { tail -n 8 /tmp/download.log | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
       - name: Upload music and manifest
         if: always()
         uses: actions/upload-artifact@v4
